@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #f5f6fa;" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.ats.controller.SkillFxController">
+
+    <Label text="QUẢN LÝ KỸ NĂNG" style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;" alignment="CENTER" maxWidth="Infinity"/>
+
+    <!-- Form nhập liệu -->
+    <GridPane hgap="10" vgap="10" style="-fx-padding: 15; -fx-background-color: white; -fx-background-radius: 8;">
+        <columnConstraints>
+            <ColumnConstraints percentWidth="20"/>
+            <ColumnConstraints percentWidth="80"/>
+        </columnConstraints>
+
+        <Label text="Mã kỹ năng:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtSkillId" disable="true" promptText="Tự động tăng" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+        <Label text="Tên kỹ năng:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtSkillName" promptText="Nhập tên kỹ năng (ví dụ: Java, Spring Boot, SQL...)" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+    </GridPane>
+
+    <!-- Bộ nút bấm điều khiển -->
+    <HBox spacing="10" alignment="CENTER">
+        <Button fx:id="btnCreate" text="Thêm mới" onAction="#handleCreate" style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15;"/>
+        <Button fx:id="btnUpdate" text="Cập nhật" onAction="#handleUpdate" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15;"/>
+        <Button fx:id="btnDelete" text="Xóa" onAction="#handleDelete" style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15;"/>
+        <Button fx:id="btnClear" text="Làm mới" onAction="#handleClear" style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15;"/>
+    </HBox>
+
+    <!-- Bảng hiển thị danh sách -->
+    <TableView fx:id="tblSkills" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colId" text="Mã kỹ năng (ID)" prefWidth="150"/>
+            <TableColumn fx:id="colSkillName" text="Tên Kỹ Năng" prefWidth="500"/>
+        </columns>
+    </TableView>
+</VBox>

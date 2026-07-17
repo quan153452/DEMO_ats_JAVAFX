@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane prefHeight="650.0" prefWidth="950.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.ats.controller.HomeController">
+
+    <!-- THANH MENU BÊN TRÁI (SIDEBAR) -->
+    <left>
+        <VBox spacing="15" style="-fx-background-color: #2c3e50; -fx-min-width: 220px; -fx-pref-width: 220px;">
+            <padding>
+                <Insets top="30" right="15" bottom="30" left="15"/>
+            </padding>
+            <children>
+                <!-- Tiêu đề App -->
+                <Label text="ATS SYSTEM" style="-fx-text-fill: white; -fx-font-size: 22px; -fx-font-weight: bold; -fx-alignment: center;" maxWidth="Infinity"/>
+                <Separator style="-fx-opacity: 0.3;"/>
+
+                <!-- Các nút điều hướng -->
+                <Button fx:id="btnDepartments" text="📁 Quản Lý Phòng Ban" onAction="#showDepartmentView"
+                        style="-fx-background-color: transparent; -fx-text-fill: #ecf0f1; -fx-font-size: 14px; -fx-alignment: center-left; -fx-pref-width: 190px; -fx-cursor: hand;"/>
+
+                <Button fx:id="btnJobs" text="💼 Quản Lý Công Việc" onAction="#showJobView"
+                        style="-fx-background-color: transparent; -fx-text-fill: #ecf0f1; -fx-font-size: 14px; -fx-alignment: center-left; -fx-pref-width: 190px; -fx-cursor: hand;"/>
+
+                <Button fx:id="btnSkills" text="Quản Lý Kỹ Năng" onAction="#showSkillView"
+                        style="-fx-background-color: transparent; -fx-text-fill: #ecf0f1; -fx-font-size: 14px; -fx-alignment: center-left; -fx-pref-width: 190px; -fx-cursor: hand;"/>
+
+                <!-- Khoảng trống đẩy nút Đăng xuất xuống dưới cùng -->
+                <Pane VBox.vgrow="ALWAYS" />
+
+                <Separator style="-fx-opacity: 0.3;"/>
+
+                <!-- Nút Đăng xuất -->
+                <Button text="🚪 Đăng Xuất" onAction="#handleLogout"
+                        style="-fx-background-color: #c0392b; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-pref-width: 190px; -fx-cursor: hand;"/>
+            </children>
+        </VBox>
+    </left>
+
+    <!-- KHU VỰC HIỂN THỊ NỘI DUNG CHÍNH BÊN PHẢI -->
+    <center>
+        <StackPane fx:id="contentArea" style="-fx-background-color: #f5f6fa;">
+            <children>
+                <!-- Mặc định khi vừa mở app sẽ hiển thị lời chào này -->
+                <VBox alignment="CENTER" spacing="15">
+                    <Label text="CHÀO MỪNG BẠN ĐẾN VỚI HỆ THỐNG ATS" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+                    <Label text="Vui lòng chọn một chức năng ở menu bên trái để bắt đầu làm việc." style="-fx-font-size: 15px; -fx-text-fill: #7f8c8d;"/>
+                </VBox>
+            </children>
+        </StackPane>
+    </center>
+</BorderPane>

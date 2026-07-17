@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox spacing="10" alignment="CENTER" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="org.ats.controller.DepartmentFxController">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <Label text="QUẢN LÝ PHÒNG BAN - ATS SYSTEM" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+
+
+    <GridPane hgap="10" vgap="10" alignment="CENTER">
+        <columnConstraints>
+            <ColumnConstraints halignment="RIGHT" minWidth="100"/>
+            <ColumnConstraints halignment="LEFT" minWidth="250"/>
+        </columnConstraints>
+
+        <children>
+            <Label text="Mã phòng ban:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+            <TextField fx:id="txtId" disable="true" promptText="Tự động tăng" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+            <Label text="Tên phòng ban:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+            <TextField fx:id="txtDepartmentName" promptText="Nhập tên phòng ban..." GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+            <Label text="Mô tả:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+            <TextField fx:id="txtDescription" promptText="Nhập mô tả..." GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+        </children>
+    </GridPane>
+
+
+    <HBox spacing="15" alignment="CENTER">
+        <Button text="Thêm mới" onAction="#handleCreate" style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold;"/>
+        <Button text="Cập nhật" onAction="#handleUpdate" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold;"/>
+        <Button text="Xóa" onAction="#handleDelete" style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold;"/>
+        <Button text="Làm mới" onAction="#handleClear" style="-fx-background-color: #95a5a6; -fx-text-fill: white;"/>
+    </HBox>
+
+    <!-- Bảng hiển thị danh sách phòng ban -->
+    <TableView fx:id="tblDepartments" prefHeight="250" onMouseClicked="#handleSelectRow" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colId" text="ID" prefWidth="80"/>
+            <TableColumn fx:id="colName" text="Tên Phòng Ban" prefWidth="200"/>
+            <TableColumn fx:id="colDescription" text="Mô Tả" prefWidth="250"/>
+        </columns>
+    </TableView>
+</VBox>
