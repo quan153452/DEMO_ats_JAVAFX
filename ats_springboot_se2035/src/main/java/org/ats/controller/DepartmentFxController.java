@@ -2,29 +2,22 @@ package org.ats.controller;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import org.ats.dto.DepartmentDto;
 import org.ats.entities.Department;
 import org.ats.services.DepartmentService;
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-
 @Component
 public class DepartmentFxController {
 
     @Autowired
     private DepartmentService departmentService;
-
-    // Tiêm SessionFactory trực tiếp để tự viết logic Update và Delete chuẩn Hibernate
-    @Autowired
-    private SessionFactory sessionFactory;
 
     @FXML
     private TextField txtId;
@@ -38,38 +31,46 @@ public class DepartmentFxController {
     @FXML
     private TableColumn<Department, Long> colId;
     @FXML
-    private TableColumn<Department, String> colName; // Đổi tên hiển thị cho khớp fxml của bạn
+    private TableColumn<Department, String> colName;
     @FXML
     private TableColumn<Department, String> colDescription;
 
     private final ObservableList<Department> departmentList = FXCollections.observableArrayList();
 
+
     @FXML
     public void initialize() {
-        // Ánh xạ các cột trên giao diện TableView với các thuộc tính của Entity Department cô viết
+
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
-        colName.setCellValueFactory(new PropertyValueFactory<>("departmentName")); // Phải là departmentName
+        colName.setCellValueFactory(new PropertyValueFactory<>("departmentName"));
         colDescription.setCellValueFactory(new PropertyValueFactory<>("description"));
 
         loadData();
     }
 
-    // --- 1. ĐỌC DỮ LIỆU (READ) ---
     private void loadData() {
-        departmentList.clear();
-        try {
-            // Tận dụng hàm findAll() có sẵn của cô qua Service
-            List<Department> list = departmentService.findAll();
-            if (list != null) {
-                departmentList.addAll(list);
+        Task<List<Department>> task = new Task<>() {
+            @Override
+            protected List<Department> call() throws Exception {
+                return departmentService.findAll();
             }
+        };
+
+        task.setOnSucceeded(event -> {
+            List<Department> list = task.getValue();
+            departmentList.clear();
+            if (list != null) departmentList.addAll(list);
             tblDepartments.setItems(departmentList);
-        } catch (Exception e) {
-            showAlert(Alert.AlertType.ERROR, "Lỗi kết nối", "Không thể lấy danh sách phòng ban: " + e.getMessage());
-        }
+        });
+
+        task.setOnFailed(event -> {
+            showAlert(Alert.AlertType.ERROR, "Lỗi",
+                    task.getException().getMessage());
+        });
+
+        new Thread(task).start();
     }
 
-    // --- 2. THÊM MỚI (CREATE) ---
     @FXML
     private void handleCreate() {
         String name = txtDepartmentName.getText();
@@ -80,21 +81,18 @@ public class DepartmentFxController {
             return;
         }
 
-        // Khởi tạo Dto
         DepartmentDto dto = new DepartmentDto();
         dto.setDepartmentName(name);
         dto.setDescription(desc);
 
         try {
-            // 1. Thực hiện lưu thông qua Service
+
             departmentService.createDepartment(dto);
 
             showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã thêm phòng ban mới thành công!");
 
-            // 2. Ép Hibernate/Spring hoàn tất việc ghi và tải lại danh sách mới nhất
             loadData();
 
-            // 3. Clear form nhập liệu
             handleClear();
         } catch (Exception e) {
             showAlert(Alert.AlertType.ERROR, "Lỗi", "Không thể thêm phòng ban: " + e.getMessage());
@@ -118,34 +116,27 @@ public class DepartmentFxController {
             return;
         }
 
-        Transaction transaction = null;
-        // Mở Session thủ công và chạy Transaction như cách cô thực hiện
-        try (Session session = sessionFactory.openSession()) {
-            transaction = session.beginTransaction();
-
+        try {
             Long id = Long.parseLong(idStr);
-            // Tìm thực thể cần sửa đổi trực tiếp từ Database
-            Department department = session.get(Department.class, id);
 
-            if (department != null) {
-                department.setDepartmentName(name);
-                department.setDescription(desc);
+            // Build DTO từ UI
+            DepartmentDto dto = new DepartmentDto();
+            dto.setDepartmentName(name.trim());
+            dto.setDescription(desc != null ? desc.trim() : null);
 
-                // Thực hiện thao tác merge/update trong Hibernate
-                session.merge(department);
+            // Gọi Service (Service lo transaction, DAO, validation business)
+            departmentService.updateDepartment(id, dto);
 
-                transaction.commit(); // Lưu thay đổi vào DB
+            showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã cập nhật phòng ban thành công!");
+            loadData();
+            handleClear();
 
-                showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã cập nhật phòng ban thành công!");
-                loadData();
-                handleClear();
-            } else {
-                showAlert(Alert.AlertType.ERROR, "Lỗi", "Không tìm thấy phòng ban cần cập nhật!");
-            }
+        } catch (NumberFormatException e) {
+            showAlert(Alert.AlertType.ERROR, "Lỗi", "Mã phòng ban không hợp lệ!");
+        } catch (RuntimeException e) {
+            // Service ném RuntimeException cho các lỗi business
+            showAlert(Alert.AlertType.ERROR, "Lỗi", e.getMessage());
         } catch (Exception e) {
-            if (transaction != null) {
-                transaction.rollback(); // Hoàn tác nếu có lỗi xảy ra
-            }
             showAlert(Alert.AlertType.ERROR, "Lỗi", "Không thể cập nhật: " + e.getMessage());
         }
     }
@@ -159,41 +150,33 @@ public class DepartmentFxController {
             return;
         }
 
-        Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION, "Bạn có chắc chắn muốn xóa phòng ban này?", ButtonType.YES, ButtonType.NO);
+        Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION,
+                "Bạn có chắc chắn muốn xóa phòng ban này?", ButtonType.YES, ButtonType.NO);
         confirmAlert.setTitle("Xác nhận xóa");
         confirmAlert.setHeaderText(null);
         confirmAlert.showAndWait().ifPresent(response -> {
             if (response == ButtonType.YES) {
-                Transaction transaction = null;
-                // Mở Session và chạy Transaction để đảm bảo dữ liệu xóa sạch khỏi DB
-                try (Session session = sessionFactory.openSession()) {
-                    transaction = session.beginTransaction();
-
+                try {
                     Long id = Long.parseLong(idStr);
-                    Department department = session.get(Department.class, id);
 
-                    if (department != null) {
-                        session.remove(department); // Thao tác xóa thực thể trong JPA/Hibernate
+                    // Gọi Service (Service lo check tồn tại, FK constraint, DAO delete)
+                    departmentService.deleteDepartment(id);
 
-                        transaction.commit(); // Xác nhận xóa vĩnh viễn trên DB
+                    showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã xóa phòng ban thành công!");
+                    loadData();
+                    handleClear();
 
-                        showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã xóa phòng ban thành công!");
-                        loadData();
-                        handleClear();
-                    } else {
-                        showAlert(Alert.AlertType.ERROR, "Lỗi", "Không tìm thấy dữ liệu để xóa!");
-                    }
+                } catch (NumberFormatException e) {
+                    showAlert(Alert.AlertType.ERROR, "Lỗi", "Mã phòng ban không hợp lệ!");
+                } catch (RuntimeException e) {
+                    // Service ném RuntimeException: not found, FK constraint, etc.
+                    showAlert(Alert.AlertType.ERROR, "Lỗi", e.getMessage());
                 } catch (Exception e) {
-                    if (transaction != null) {
-                        transaction.rollback();
-                    }
-                    showAlert(Alert.AlertType.ERROR, "Lỗi", "Không thể xóa (có thể phòng ban này đang chứa công việc liên kết): " + e.getMessage());
+                    showAlert(Alert.AlertType.ERROR, "Lỗi", "Không thể xóa: " + e.getMessage());
                 }
             }
         });
     }
-
-    // --- CÁC HÀM TRỢ GIÚP GIAO DIỆN ---
 
     // Sự kiện Click chọn dòng trên TableView
     @FXML
@@ -222,4 +205,5 @@ public class DepartmentFxController {
         alert.setContentText(content);
         alert.showAndWait();
     }
+
 }

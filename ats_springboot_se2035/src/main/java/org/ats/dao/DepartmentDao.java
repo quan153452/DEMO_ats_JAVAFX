@@ -13,4 +13,7 @@ public interface DepartmentDao {
 
     boolean isExisted(String name);
 
+    Department updateDepartment(Department dept);
+
+    void deleteDepartment(Long id);
 }

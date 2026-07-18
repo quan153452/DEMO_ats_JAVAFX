@@ -14,7 +14,7 @@ import java.util.List;
 public class DepartmentServiceImpl implements DepartmentService {
 
     private final DepartmentDao departmentDao;
-    
+
 //    public void setDepartmentDao(DepartmentDao departmentDao) {
 //        this.departmentDao = departmentDao;
 //    }
@@ -52,5 +52,43 @@ public class DepartmentServiceImpl implements DepartmentService {
     @Override
     public Department findById(Long id) {
         return null;
+    }
+
+    @Override
+    public Department updateDepartment(Long id, DepartmentDto dto) {
+        // 1. Validate input
+        if (dto == null) {
+            throw new RuntimeException("Dữ liệu cập nhật không được null");
+        }
+        if (dto.getDepartmentName() == null || dto.getDepartmentName().trim().isEmpty()) {
+            throw new RuntimeException("Tên phòng ban không được để trống");
+        }
+
+        Department existing = departmentDao.findById(id);
+        if (existing == null) {
+            throw new RuntimeException("Không tìm thấy phòng ban với ID: " + id);
+        }
+
+        String newName = dto.getDepartmentName().trim();
+        if (!newName.equalsIgnoreCase(existing.getDepartmentName()) && departmentDao.isExisted(newName)) {
+            throw new RuntimeException("Phòng ban với tên '" + newName + "' đã tồn tại");
+        }
+
+        existing.setDepartmentName(newName);
+        existing.setDescription(dto.getDescription());
+        existing.setUpdatedAt(LocalDateTime.now());
+
+        return departmentDao.updateDepartment(existing);
+    }
+
+    @Override
+    public void deleteDepartment(Long id) {
+        // 1. Kiểm tra tồn tại
+        Department existing = departmentDao.findById(id);
+        if (existing == null) {
+            throw new RuntimeException("Không tìm thấy phòng ban với ID: " + id);
+        }
+
+        departmentDao.deleteDepartment(id);
     }
 }

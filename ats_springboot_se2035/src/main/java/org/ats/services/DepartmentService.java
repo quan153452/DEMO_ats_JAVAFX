@@ -11,4 +11,7 @@ public interface DepartmentService {
     Department createDepartment(DepartmentDto dept);
 
     Department findById(Long id);
+
+    Department updateDepartment(Long id, DepartmentDto dto);
+    void deleteDepartment(Long id);
 }
