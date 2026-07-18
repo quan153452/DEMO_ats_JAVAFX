@@ -95,7 +95,7 @@
 		<dependency>
 			<groupId>org.openjfx</groupId>
 			<artifactId>javafx-controls</artifactId>
-			<version>17.0.2</version> <!-- Hoặc phiên bản phù hợp với JDK của bạn -->
+			<version>17.0.2</version>
 		</dependency>
 
 		<!-- JavaFX FXML để đọc giao diện từ file .fxml -->
@@ -103,6 +103,11 @@
 			<groupId>org.openjfx</groupId>
 			<artifactId>javafx-fxml</artifactId>
 			<version>17.0.2</version>
+		</dependency>
+		<dependency>
+			<groupId>com.mysql</groupId>
+			<artifactId>mysql-connector-j</artifactId>
+			<scope>runtime</scope>
 		</dependency>
     </dependencies>
 

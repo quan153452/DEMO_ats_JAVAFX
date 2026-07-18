@@ -26,15 +26,15 @@ public class DepartmentDaoImpl implements DepartmentDao {
         org.hibernate.Transaction transaction = null;
         // Sử dụng try-with-resources để Session tự động đóng sau khi chạy xong
         try (Session session = sessionFactory.openSession()) {
-            transaction = session.beginTransaction(); // 1. Bắt đầu Transaction
+            transaction = session.beginTransaction();
 
-            session.persist(dept);                    // 2. Lưu thực thể
+            session.persist(dept);
 
-            transaction.commit();                     // 3. Commit dữ liệu xuống MySQL
+            transaction.commit();
             return dept;
         } catch (Exception e) {
             if (transaction != null) {
-                transaction.rollback();               // Hoàn tác nếu xảy ra lỗi
+                transaction.rollback();
             }
             throw new RuntimeException("Lỗi khi thêm phòng ban tại DAO: " + e.getMessage(), e);
         }
@@ -71,5 +71,44 @@ public class DepartmentDaoImpl implements DepartmentDao {
         return query.getResultList();
     }
 
+    @Override
+    public Department updateDepartment(Department dept) {
+        org.hibernate.Transaction transaction = null;
+        try (Session session = sessionFactory.openSession()) {
+            transaction = session.beginTransaction();
 
+            // merge() trả về managed instance (có thể khác instance truyền vào)
+            Department merged = session.merge(dept);
+
+            transaction.commit();
+            return merged;   // trả về instance đã được merge (managed)
+        } catch (Exception e) {
+            if (transaction != null) {
+                transaction.rollback();
+            }
+            throw new RuntimeException("Lỗi khi cập nhật phòng ban tại DAO: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public void deleteDepartment(Long id) {
+        org.hibernate.Transaction transaction = null;
+        try (Session session = sessionFactory.openSession()) {
+            transaction = session.beginTransaction();
+
+            Department dept = session.get(Department.class, id);
+            if (dept != null) {
+                session.remove(dept);
+            } else {
+                throw new RuntimeException("Không tìm thấy phòng ban với ID: " + id);
+            }
+
+            transaction.commit();
+        } catch (Exception e) {
+            if (transaction != null) {
+                transaction.rollback();
+            }
+            throw new RuntimeException("Lỗi khi xóa phòng ban tại DAO: " + e.getMessage(), e);
+        }
+    }
 }
